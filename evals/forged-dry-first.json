@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "taskId": "cl2-lab-prep",
+  "mode": "practice",
+  "devices": [
+    {
+      "instanceId": "d1",
+      "defId": "g-heat-flask",
+      "config": {}
+    },
+    {
+      "instanceId": "d2",
+      "defId": "p-nacl",
+      "config": {}
+    },
+    {
+      "instanceId": "d3",
+      "defId": "p-h2so4",
+      "config": {}
+    },
+    {
+      "instanceId": "d4",
+      "defId": "c-up-air",
+      "config": {}
+    },
+    {
+      "instanceId": "d5",
+      "defId": "t-naoh-funnel",
+      "config": {}
+    }
+  ],
+  "connections": [
+    {
+      "from": "d1.out",
+      "to": "d3.in"
+    },
+    {
+      "from": "d3.out",
+      "to": "d2.in"
+    },
+    {
+      "from": "d2.out",
+      "to": "d4.in"
+    },
+    {
+      "from": "d4.out",
+      "to": "d5.in"
+    }
+  ],
+  "evaluation": {
+    "passed": true,
+    "totalScore": 100
+  }
+}

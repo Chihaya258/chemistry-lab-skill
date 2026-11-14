@@ -1,0 +1,51 @@
+# Local agent memory, session exports, and temporary extraction files
+.dsh-meow/
+.tmp-asar/
+.tmp-sess/
+_prev/
+
+# Local environments and credentials (keep a sanitized example if added)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+
+# Dependencies, caches, and test output
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+coverage/
+.nyc_output/
+.cache/
+
+# Generated release packages and extracted verification copies
+/dist/
+/releases/
+/verification/
+/verification-*/
+*.skill
+
+# Development-only evaluation output (keep evals/ fixtures in Git)
+/chemistry-lab-skill-workspace/
+/eval-results/
+
+# User-exported experiment submissions; test fixtures are not excluded
+/build.json
+/build-*.json
+
+# Logs and temporary/editor files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
