@@ -1,0 +1,30 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = 'assets/site';
+const out = 'standalone/氯气制备实验.html';
+const index = readFileSync(join(root, 'index.html'), 'utf8');
+const files = [
+  'data/tasks.js',
+  'data/cl2-devices.js',
+  'data/cl2-phenomena.js',
+  'svg.js',
+  'snap.js',
+  'rules.js',
+  'demo.js',
+  'effects.js',
+  'app.js'
+];
+let html = index.replace(
+  '<link rel="stylesheet" href="styles.css">',
+  '<style>\n' + readFileSync(join(root, 'styles.css'), 'utf8') + '\n</style>'
+);
+for (const file of files) {
+  const tag = '<script src="' + file + '"></script>';
+  const source = '<script>\n' + readFileSync(join(root, file), 'utf8') + '\n</script>';
+  if (!html.includes(tag)) throw new Error('missing script tag: ' + file);
+  html = html.replace(tag, () => source);
+}
+html = html.replace('</body>', '<script>document.getElementById("btn-standard").click();</script>\n</body>');
+writeFileSync(out, html, 'utf8');
+console.log('wrote ' + out + ' (' + Buffer.byteLength(html) + ' bytes)');
