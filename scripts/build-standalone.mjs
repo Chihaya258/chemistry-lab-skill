@@ -2,12 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = 'assets/site';
-const out = 'standalone/氯气制备实验.html';
+const out = 'standalone/化学实验操作台.html';
 const index = readFileSync(join(root, 'index.html'), 'utf8');
 const files = [
   'data/tasks.js',
   'data/cl2-devices.js',
   'data/cl2-phenomena.js',
+  'data/experiments.js',
+  'experiment-rules.js',
   'svg.js',
   'snap.js',
   'rules.js',

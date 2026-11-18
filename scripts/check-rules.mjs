@@ -80,7 +80,7 @@ check('收集有出入口',data.devices.filter(d=>d.category==='collect').every(
 {const svg=globalThis.GAS_SVG.draw(def('c-up-air'),{});check('收集长管接近瓶底',svg.includes('data-bottom-y="199"')&&svg.includes('data-in-depth="187"')&&svg.includes('V187'));}
 check('水洗说明准确',/氯化氢/.test(def('p-water').reason)&&!def('p-water').reason.includes('还除不掉'));
 check('短进解释压液',def('p-nacl').config.issues['short-in'].reason.includes('压'));
-for(const [q,status] of [['想演示氯气的实验室制备','matched'],['Cl₂','matched'],['Cl2','matched'],['想演示制氧气','not-found'],['制二氧化碳','not-found'],['NaCl2','not-found']])check('检索 '+q,lookupTask(q).status===status);
+for(const [q,status] of [['想演示氯气的实验室制备','matched'],['Cl₂','matched'],['Cl2','matched'],['想演示制氧气','not-found'],['制二氧化碳','matched'],['NaCl2','not-found']])check('检索 '+q,lookupTask(q).status===status);
 check('教材未核实',globalThis.GAS_TASKS.tasks.every(t=>t.verified===false));
 {const b=clean();b.evaluation={passed:false,totalScore:0};const r=evaluateBuild(b);check('不信任旧评价',r.evaluation.passed&&r.storedEvaluationMatches===false);b.connections=[];b.evaluation={passed:true,totalScore:100};check('伪造满分被拒',!evaluateBuild(b).evaluation.passed);}
 {const b=clean();b.devices[2].defId='p-cacl2';const byId=Object.fromEntries(b.devices.map(d=>[d.instanceId,{category:d.category,def:def(d.defId)}]));const plan=globalThis.GAS_DEMO.buildPlan(evaluate(b).order,byId,globalThis.CL2_PHENOMENA.steps);check('固体干燥无鼓泡',plan[2].step.animation.type==='dry');check('演示映射全链',plan.map(p=>p.instanceId).join('>')==='d1>d2>d3>d4>d5');}

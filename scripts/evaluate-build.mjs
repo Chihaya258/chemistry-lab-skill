@@ -3,9 +3,12 @@
 import { readFileSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import '../assets/site/data/cl2-devices.js';
+import '../assets/site/data/cl2-phenomena.js';
 import '../assets/site/rules.js';
+import '../assets/site/data/experiments.js';
+import '../assets/site/experiment-rules.js';
 export function evaluateBuild(build) {
-  const evaluation = globalThis.CL2_RULES.evaluate(build);
+  const evaluation = globalThis.LAB_RULES.evaluate(build);
   const previous = build && typeof build === 'object' ? build.evaluation : null;
   return { source: 'bundled-rules-v1', mode: build?.mode === 'demonstration' ? 'demonstration' : 'practice', storedEvaluationMatches: previous ? JSON.stringify(previous) === JSON.stringify(evaluation) : null, evaluation };
 }
