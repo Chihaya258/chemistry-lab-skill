@@ -15,12 +15,18 @@ const files = [
   'rules.js',
   'demo.js',
   'effects.js',
+  'data/staged-tasks.js',
+  'staged-engine.js',
+  'staged-art.js',
+  'direct-model.js',
+  'staged-ui.js',
   'app.js'
 ];
 let html = index.replace(
   '<link rel="stylesheet" href="styles.css">',
-  '<style>\n' + readFileSync(join(root, 'styles.css'), 'utf8') + '\n</style>'
+  () => '<style>\n' + readFileSync(join(root, 'styles.css'), 'utf8') + '\n</style>'
 );
+html = html.replace('<link rel="stylesheet" href="staged.css">', () => '<style>\n' + readFileSync(join(root, 'staged.css'), 'utf8') + '\n</style>');
 for (const file of files) {
   const tag = '<script src="' + file + '"></script>';
   const source = '<script>\n' + readFileSync(join(root, file), 'utf8') + '\n</script>';

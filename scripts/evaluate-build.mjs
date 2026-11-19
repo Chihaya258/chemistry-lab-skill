@@ -7,7 +7,31 @@ import '../assets/site/data/cl2-phenomena.js';
 import '../assets/site/rules.js';
 import '../assets/site/data/experiments.js';
 import '../assets/site/experiment-rules.js';
+import '../assets/site/data/staged-tasks.js';
+import '../assets/site/staged-engine.js';
+import '../assets/site/direct-model.js';
 export function evaluateBuild(build) {
+  if (build?.schemaVersion === 2) {
+    const result = globalThis.DIRECT_LAB.replay(build);
+    return { source: 'bundled-direct-rules-v2', mode: 'practice', storedEvaluationMatches: null, evaluation: { taskId: build.taskId, passed: result.stages.every(s => s.passed), stages: result.stages.map(s => ({ passed: s.passed, progress: s.progress, issues: s.problems, evaluation: s.evaluation })), evaluatedStages: result.stages.filter(s => s.available).length, totalStages: 5 } };
+  }
+  const task = globalThis.STAGED_TASKS.find(task => task.id === build?.taskId);
+  if (task) {
+    const engine = globalThis.STAGED_ENGINE;
+    let state = engine.restore(task, build);
+    const stages = [];
+    for (let index = 0; index < task.stages.length; index++) {
+      state.current = index;
+      state = engine.replay(task, state);
+      if (state.current !== index) break;
+      const result = engine.evaluate(task, state, index);
+      stages.push(result);
+      if (!result.passed) break;
+      state = engine.certify(task, state);
+    }
+    const passed = stages.length === task.stages.length && stages.every(stage => stage.passed);
+    return { source: 'bundled-staged-rules-v1', mode: 'practice', storedEvaluationMatches: null, evaluation: { taskId: task.id, passed, stages, evaluatedStages: stages.length, totalStages: task.stages.length, firstIssue: stages.find(stage => !stage.passed)?.firstIssue || null } };
+  }
   const evaluation = globalThis.LAB_RULES.evaluate(build);
   const previous = build && typeof build === 'object' ? build.evaluation : null;
   return { source: 'bundled-rules-v1', mode: build?.mode === 'demonstration' ? 'demonstration' : 'practice', storedEvaluationMatches: previous ? JSON.stringify(previous) === JSON.stringify(evaluation) : null, evaluation };
