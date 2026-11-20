@@ -1,11 +1,11 @@
 ---
 name: chemistry-lab-skill
-description: 化学实验操作台 Skill：引导装置搭建、分步操作、规则评价与判正后的现象演示。用户想演示、练习或检查化学实验，或提交导出方案请求讲评时使用。先检索内置题库；支持初中氧气，以及高中氯气、氨、乙酸乙酯、二氧化硫、二氧化碳，各五阶段的粗盐提纯和海带提碘，化学能转化成电能、化学反应速率的影响因素、葡萄糖的检验，以及选择性必修的化学平衡移动、沉淀的转化、盐桥的作用、苯酚的性质、晶体的制备，共十六个任务；其他实验明确回复未收录。使用配套固定离线网页，不在每次调用时重新生成网站。
+description: 化学实验操作台 Skill：引导装置搭建、分步操作、规则评价与判正后的现象演示。用户想演示、练习或检查化学实验，或提交导出方案请求讲评时使用。先检索内置题库；支持初中氧气，以及高中氯气、氨、乙酸乙酯、二氧化硫、二氧化碳，各五阶段的粗盐提纯和海带提碘，化学能转化成电能、化学反应速率的影响因素、葡萄糖的检验，以及选择性必修的化学平衡移动、沉淀的转化、盐桥的作用、苯酚的性质、晶体的制备、乙烯的实验室制备，共十七个任务；其他实验明确回复未收录。使用配套固定离线网页，不在每次调用时重新生成网站。
 ---
 
 # 化学实验操作台 Skill
 
-组织“搭建/操作 → 规则评价 → 判正后现象演示”。同一网页选择器提供十六个任务：气体制备实验使用各自装置链规则；粗盐提纯和海带提碘使用直接操作与阶段样品规则；八项比较实验使用独立比较槽和定性结果规则。网页执行确定性规则，宿主智能体读取导出方案并复核讲评；网页无需密钥、常驻服务或 AI API。
+组织“搭建/操作 → 规则评价 → 判正后现象演示”。同一网页选择器提供十七个任务：气体制备实验使用各自装置链规则；粗盐提纯和海带提碘使用直接操作与阶段样品规则；八项比较实验使用独立比较槽和定性结果规则。网页执行确定性规则，宿主智能体读取导出方案并复核讲评；网页无需密钥、常驻服务或 AI API。
 
 ## 先查题库
 
@@ -19,7 +19,7 @@ node scripts/lookup-task.mjs "海带提碘"
 
 脚本读取 [tasks.js](assets/site/data/tasks.js) 的 `globalThis.GAS_TASKS.tasks`，按目录关键词匹配；无 Node 时读取同一目录并披露人工匹配，不凭印象扩展。英文缩写按词边界匹配，NaCl2 不代表 Cl2。
 
-- `matched`：使用条目的 `entry`，形如 `assets/site/index.html?task=<taskId>`。十六个 ID 为 `o2-lab-prep`、`galvanic-cell`、`reaction-rate`、`glucose-tests`、`equilibrium-shift`、`precipitate-shift`、`salt-bridge-cell`、`phenol-properties`、`crystal-preparation`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`salt-purification`、`seaweed-iodine`；其中 `o2-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep` 六项为装置链气体制备任务，中间八项为比较任务，最后两项为直接操作分步任务。
+- `matched`：使用条目的 `entry`，形如 `assets/site/index.html?task=<taskId>`。十七个 ID 为 `o2-lab-prep`、`galvanic-cell`、`reaction-rate`、`glucose-tests`、`equilibrium-shift`、`precipitate-shift`、`salt-bridge-cell`、`phenol-properties`、`crystal-preparation`、`ethene-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`salt-purification`、`seaweed-iodine`；其中 `o2-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`ethene-lab-prep` 七项为装置链气体制备任务，中间八项为比较任务，最后两项为直接操作分步任务。
 - `not-found`：说明“本版暂未收录「X」；可以改选已收录实验，或另行扩充题库。”不套用其他实验的装置、试剂和现象，也不推断教材没有该内容。
 - 无具体名称时说明范围并请用户选择；多个实验分别查询、分别报告。
 

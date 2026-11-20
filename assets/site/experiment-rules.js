@@ -129,6 +129,13 @@
       { key: 'operation', label: '操作要点', weight: 15, run: function () { var c = instances(byId, function (d) { return d.category === 'collect'; }); if (c.length === 1 && c[0].config && c[0].config.start === 'first-bubble') return fail('刚开始逸出的气体主要是空气，应待气泡连续均匀后再收集。'); return ok('收集时机与检验操作符合教材要求。'); } },
       { key: 'ports', label: '接口连接', weight: 15, run: function () { return errors.length ? fail(errors[0].reason, errors) : ok('发生装置到收集装置连接正确。'); } }
     ];
+    else if (task === 'ethene-lab-prep') rules = [
+      { key: 'generate', label: '发生装置', weight: 20, run: function () { var a = instances(byId, function (d) { return d.category === 'generate'; }); return one(a, '发生装置', errors) && a[0].defId === 'ethene-g-flask' ? ok('乙醇与浓硫酸在圆底烧瓶中加热的发生装置正确。') : fail('应使用乙醇与浓硫酸共热的圆底烧瓶发生装置。'); } },
+      { key: 'purify', label: '净化', weight: 25, run: function () { var p = instances(byId, function (d) { return d.category === 'purify'; }); return one(p, '净化装置', errors) && hasDef(p, 'ethene-p-naoh') ? ok('氢氧化钠溶液除去酸性杂质。') : fail('应使用氢氧化钠溶液除去随乙烯逸出的酸性杂质。'); } },
+      { key: 'collect', label: '收集装置', weight: 20, run: function () { var c = instances(byId, function (d) { return d.category === 'collect'; }); if (!one(c, '收集装置', errors)) return fail('收集装置数量不正确。', errors); return c[0].defId === 'ethene-c-water' ? ok('乙烯难溶于水，用排水法收集。') : fail('乙烯密度与空气接近，排空气法难以排净空气，应采用排水法收集。'); } },
+      { key: 'condition', label: '反应条件', weight: 15, run: function () { var a = instances(byId, function (d) { return d.category === 'generate'; }); if (!a.length) return fail('缺少发生装置。'); if (a[0].config && a[0].config.heat === '140') return fail('140 ℃ 时乙醇主要发生分子间脱水生成乙醚，制乙烯需迅速升温到 170 ℃。'); return ok('乙醇与浓硫酸迅速升温到 170 ℃，碎瓷片防暴沸。'); } },
+      { key: 'ports', label: '接口连接', weight: 20, run: function () { return errors.length ? fail(errors[0].reason, errors) : ok('装置在同一单链中，接口方向和阶段顺序正确。'); } }
+    ];
     else rules = [
       { key: 'generate', label: '发生装置', weight: 20, run: function () { var a = instances(byId, function (d) { return d.category === 'generate'; }); return one(a, '发生装置', errors) && ((task === 'nh3-lab-prep' && a[0].defId === 'nh3-g-heat-tube') || (task === 'so2-lab-prep' && a[0].defId === 'so2-g-heat-copper') || (task === 'co2-lab-prep' && a[0].defId === 'co2-g-marble-hcl')) ? ok('发生装置与反应条件符合本任务。') : fail('发生装置或反应条件不符合本任务。'); } },
       { key: 'purify', label: '净化/干燥', weight: 25, run: function () { var p = instances(byId, function (d) { return d.category === 'purify'; }); var good = task === 'nh3-lab-prep' ? hasDef(p, 'nh3-p-quicklime') : task === 'so2-lab-prep' ? hasDef(p, 'so2-p-h2so4') : hasDef(p, 'co2-p-nahco3') && hasDef(p, 'co2-p-h2so4'); return good ? ok('净化与干燥目标明确，顺序正确。') : fail('缺少本任务规定的净化/干燥装置或顺序。'); } },

@@ -11,6 +11,7 @@
       { id: 'precipitate-shift', title: '沉淀的转化', keywords: ['沉淀的转化', '沉淀转化', '沉淀的溶解', '溶度积', '氯化银', '碘化银', '氢氧化镁'], textbook: { edition: '人教版', book: '选择性必修1 化学反应原理', chapter: '第三章', stand: '实验3-4、实验3-5' }, verified: false },
       { id: 'salt-bridge-cell', title: '盐桥的作用', keywords: ['盐桥', '盐桥原电池', '双池原电池', '锌铜盐桥'], textbook: { edition: '人教版', book: '选择性必修1 化学反应原理', chapter: '第四章', stand: '实验4-1' }, verified: false },
       { id: 'phenol-properties', title: '苯酚的性质', keywords: ['苯酚', '石炭酸', '酚羟基', '三溴苯酚'], textbook: { edition: '人教版', book: '选择性必修3 有机化学基础', chapter: '第三章', stand: '实验3-4、实验3-5、实验3-6' }, verified: false },
+      { id: 'ethene-lab-prep', title: '乙烯的实验室制备', keywords: ['乙烯', 'ethene', '制取乙烯', '乙烯的实验室制备', '乙醇消去', '浓硫酸170'], textbook: { edition: '人教版', book: '选择性必修3 有机化学基础', chapter: '第三章', stand: '实验3-2；收集与尾气为本项目教学扩展' }, verified: false },
       { id: 'crystal-preparation', title: '晶体的制备', keywords: ['晶体', '结晶', '硫黄', '碘的升华', '凝华', '同离子效应'], textbook: { edition: '人教版', book: '选择性必修2 物质结构与性质', chapter: '第三章', stand: '实验3-1' }, verified: false },
       { id: 'galvanic-cell', title: '化学能转化成电能', keywords: ['化学能转化成电能', '原电池', '简易原电池', '锌铜电池', '电极材料'], textbook: { edition: '人教版', book: '必修 第二册', stand: '实验活动6 化学能转化成电能' }, verified: false },
       { id: 'reaction-rate', title: '化学反应速率的影响因素', keywords: ['化学反应速率', '反应速率', '速率影响因素', '催化剂'], textbook: { edition: '人教版', book: '必修 第二册', stand: '实验活动7 化学反应速率的影响因素' }, verified: false },

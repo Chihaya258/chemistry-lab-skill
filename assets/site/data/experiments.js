@@ -166,7 +166,31 @@
     { id: 'o2-2', role: 'collect', category: 'collect', label: '排水法收集', narration: '气泡连续均匀后开始收集，集气瓶内的水被逐渐排出，收集满后在水下盖好玻璃片。', ms: 3400, animation: { type: 'gasFill' } }
   ], ['加热固体时试管口略向下倾斜并塞棉花', '氧气可用排水法或向上排空气法收集', '气泡连续均匀后再开始收集', '用带火星木条检验，木条复燃说明是氧气'], { verified: false, book: '初中 九年级上册', stand: '第二单元 课题3 制取氧气；实验活动1 氧气的实验室制取与性质' });
 
-  root.LAB_EXPERIMENTS = [cl2, nh3, ester, so2, co2, o2];
+  /* 高中化学选择性必修3（人教版）：乙烯的实验室制备。
+     教材实验3-2 正文只有「发生（170 ℃）→ 氢氧化钠溶液除杂 → 分别通入酸性高锰酸钾/溴的四氯化碳」；
+     本项目的「收集」与「尾气处理」是教学扩展，不属教材原文，已在 textbook.stand 与文档中声明。 */
+  var etheneHeat = cfg('heat', '加热温度', '170', [
+    { value: '170', label: '迅速升温到 170 ℃' },
+    { value: '140', label: '控制在 140 ℃' }
+  ], {
+    '140': { code: 'E-TEMP-LOW', reason: '140 ℃ 时乙醇主要发生分子间脱水生成乙醚；制乙烯需要迅速升温到 170 ℃ 使乙醇发生消去反应。' }
+  });
+  var etheneDevices = [
+    device('ethene-g-flask', 'generate', '圆底烧瓶＋分液漏斗·乙醇与浓硫酸', 'generate', 'correct', { out: true }, { art: 'g-heat-flask', fx: 'g-heat-flask', config: etheneHeat, summary: '乙醇与浓硫酸体积比约 1∶3，加碎瓷片防暴沸，迅速升温到 170 ℃ 发生消去反应。' }),
+    device('ethene-g-no-heat', 'generate', '不加热发生装置·乙醇与浓硫酸', 'generate', 'fatal', { out: true }, { art: 'g-no-heat', fx: 'g-heat-tube', code: 'F-NO-HEAT', reason: '乙醇在浓硫酸中脱水生成乙烯需要加热到 170 ℃，常温下不发生这一消去反应。' }),
+    device('ethene-p-naoh', 'purify', '洗气瓶·氢氧化钠溶液', 'wash', 'correct', { in: true, out: true }, { art: 'p-naoh', fx: 'p-naoh', config: washIn, summary: '除去随乙烯逸出的二氧化硫、二氧化碳等酸性杂质。' }),
+    device('ethene-p-water', 'purify', '洗气瓶·水', 'wash-wrong', 'deduct', { in: true, out: true }, { art: 'p-water', fx: 'p-water', code: 'E-WATER-WASH', reason: '水对二氧化硫等酸性杂质的吸收能力远弱于氢氧化钠溶液，教材指定用氢氧化钠溶液除杂。', config: washIn }),
+    device('ethene-c-water', 'collect', '集气瓶·排水法', 'collect', 'correct', { in: true }, { art: 'c-water', fx: 'c-water', summary: '乙烯难溶于水，排水法可得到较纯净的气体。' }),
+    device('ethene-c-up-air', 'collect', '集气瓶·向上排空气', 'collect-wrong', 'deduct', { in: true, out: true }, { art: 'c-up-air', fx: 'c-up-air', code: 'E-COLLECT-AIR', reason: '乙烯相对分子质量 28，与空气（约 29）非常接近，排空气法难以排净空气，教材采用排水法。', config: upCollect }),
+    device('ethene-c-down-air', 'collect', '集气瓶·向下排空气', 'collect-wrong', 'fatal', { in: true, out: true }, { art: 'c-down-air', fx: 'c-down-air', code: 'F-COLLECT-WRONG', reason: '乙烯密度与空气接近且难溶于水，向下排空气既排不净空气又容易扩散逸出。' })
+  ];
+  var ethene = gasPack('ethene-lab-prep', '乙烯的实验室制备', '乙烯', '乙醇与浓硫酸迅速升温到 170 ℃ 制取乙烯，氢氧化钠溶液除去酸性杂质后用排水法收集；收集为本项目教学扩展，教材正文止于通入酸性高锰酸钾与溴的四氯化碳溶液检验。', '#d8dee2', [gen, pur, col], etheneDevices, ['ethene-g-flask', 'ethene-p-naoh', 'ethene-c-water'], [
+    { id: 'ethene-1', role: 'generate', category: 'generate', label: '生成乙烯', narration: '乙醇与浓硫酸混合液迅速升温到 170 ℃，发生消去反应，生成无色乙烯并沿导管导出。', ms: 3400, animation: { type: 'gasEmit' } },
+    { id: 'ethene-2', role: 'wash', category: 'purify', label: '氢氧化钠除杂', narration: '气体通过氢氧化钠溶液，除去二氧化硫、二氧化碳等酸性杂质。', ms: 3000, animation: { type: 'bubble' } },
+    { id: 'ethene-3', role: 'collect', category: 'collect', label: '排水法收集', narration: '乙烯难溶于水，用排水法收集可减少空气混入（本项目教学扩展；教材此步为通入酸性高锰酸钾与溴的四氯化碳溶液检验）。', ms: 3200, animation: { type: 'gasFill' } }
+  ], ['乙醇与浓硫酸体积比约 1∶3，加碎瓷片防暴沸', '迅速升温到 170 ℃，140 ℃ 主要生成乙醚', '氢氧化钠溶液除去酸性杂质', '排水法收集，不用排空气法', '教材正文止于通入酸性高锰酸钾与溴的四氯化碳溶液检验，收集为教学扩展'], { verified: false, book: '选择性必修3 有机化学基础', stand: '实验3-2 乙醇的消去反应；收集为本项目教学扩展' });
+
+  root.LAB_EXPERIMENTS = [cl2, nh3, ester, so2, co2, o2, ethene];
   root.LAB_EXPERIMENTS.forEach(function (pack) {
     if (pack.id === 'cl2-lab-prep') return; // Keep legacy data objects untouched.
     pack.devicesData.devices.forEach(function (d) {

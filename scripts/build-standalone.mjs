@@ -38,6 +38,6 @@ for (const file of files) {
   if (!html.includes(tag)) throw new Error('missing script tag: ' + file);
   html = html.replace(tag, () => source);
 }
-html = html.replace('</body>', '<script>document.getElementById("btn-standard").click();</script>\n</body>');
+html = html.replace('</body>', '<script>try{if(!document.querySelectorAll(".device-card").length)document.getElementById("btn-standard").click();}catch(e){}</script>\n</body>');
 writeFileSync(out, html, 'utf8');
 console.log('wrote ' + out + ' (' + Buffer.byteLength(html) + ' bytes)');
