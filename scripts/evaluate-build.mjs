@@ -10,7 +10,13 @@ import '../assets/site/experiment-rules.js';
 import '../assets/site/data/staged-tasks.js';
 import '../assets/site/staged-engine.js';
 import '../assets/site/direct-model.js';
+import '../assets/site/data/batch-tasks.js';
+import '../assets/site/batch-model.js';
 export function evaluateBuild(build) {
+  if (build?.schemaVersion === 3) {
+    const r = globalThis.BATCH_MODEL.replay(build);
+    return { source: 'bundled-comparison-rules-v3', mode: 'practice', storedEvaluationMatches: null, evaluation: { taskId: build.taskId, passed: r.stages.every(s => s.passed), stages: r.stages, evaluatedStages: r.stages.filter(s => s.available).length, totalStages: r.stages.length } };
+  }
   if (build?.schemaVersion === 2) {
     const result = globalThis.DIRECT_LAB.replay(build);
     return { source: 'bundled-direct-rules-v2', mode: 'practice', storedEvaluationMatches: null, evaluation: { taskId: build.taskId, passed: result.stages.every(s => s.passed), stages: result.stages.map(s => ({ passed: s.passed, progress: s.progress, issues: s.problems, evaluation: s.evaluation })), evaluatedStages: result.stages.filter(s => s.available).length, totalStages: 5 } };

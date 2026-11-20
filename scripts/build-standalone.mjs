@@ -20,6 +20,10 @@ const files = [
   'staged-art.js',
   'direct-model.js',
   'staged-ui.js',
+  'data/batch-tasks.js',
+  'batch-model.js',
+  'comparison-art.js',
+  'batch-ui.js',
   'app.js'
 ];
 let html = index.replace(
@@ -27,6 +31,7 @@ let html = index.replace(
   () => '<style>\n' + readFileSync(join(root, 'styles.css'), 'utf8') + '\n</style>'
 );
 html = html.replace('<link rel="stylesheet" href="staged.css">', () => '<style>\n' + readFileSync(join(root, 'staged.css'), 'utf8') + '\n</style>');
+html = html.replace('<link rel="stylesheet" href="batch.css">', () => '<style>\n' + readFileSync(join(root, 'batch.css'), 'utf8') + '\n</style>');
 for (const file of files) {
   const tag = '<script src="' + file + '"></script>';
   const source = '<script>\n' + readFileSync(join(root, file), 'utf8') + '\n</script>';

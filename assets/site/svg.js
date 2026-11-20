@@ -1,4 +1,4 @@
-/* 原创教材式装置线描；依据见 docs/开发文档.md 的绘图约定。240画布，接口中心(12,70)/(228,70)。 */
+/* 原创教材式装置线描；绘图约定见 dev/开发文档.md。240画布，接口中心(12,70)/(228,70)。 */
 (function(root){'use strict';
 var INK='#43545d',GLASS='#ffffff',WATER='#e4f0f5',ACID='#eee9d9',ALKALI='#e7eee6';
 function path(d,fill,extra){return '<path d="'+d+'" fill="'+(fill||'none')+'"'+(extra?' '+extra:'')+'/>';}

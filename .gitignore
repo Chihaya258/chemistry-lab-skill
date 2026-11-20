@@ -28,7 +28,11 @@ coverage/
 /verification-*/
 *.skill
 
-# Development-only evaluation output (keep evals/ fixtures in Git)
+# Development-only material: tests, dev docs, eval fixtures, glossary, exports
+/dev/
+/standalone/
+
+# Development-only evaluation output
 /chemistry-lab-skill-workspace/
 /eval-results/
 
@@ -49,3 +53,7 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local textbook PDFs and scratch extraction (never commit)
+.tmp-pdf/
+CON

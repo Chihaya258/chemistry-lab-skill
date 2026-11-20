@@ -24,7 +24,7 @@
     { from: 'rod', to: 'filter', kind: 'guide' }
   ];
   var salt = {
-    id: 'salt-purification', title: '粗盐提纯', shortTitle: '粗盐提纯',
+    id: 'salt-purification', title: '用化学沉淀法去除粗盐中的杂质离子', shortTitle: '粗盐提纯',
     description: '溶解、除杂检验、过滤、滤液处理及蒸发冷却；按操作记录追踪可溶杂质与分离产物。',
     scope: '教材粗盐提纯路线的定性教学模型。只表达不足、继续加入至过量和独立少量检验，不代表真实浓度、纯度或可实际执行的操作规程。BaCl₂必须在Na₂CO₃前；NaOH与BaCl₂的加入先后可互换。',
     verified: false,

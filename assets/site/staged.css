@@ -75,28 +75,22 @@
 @media(min-width:1800px){#staged-layout{grid-template-columns:270px minmax(0,1fr) 300px}#staged-layout .st-operation-grid{grid-template-columns:repeat(3,minmax(130px,1fr))}}
 @media(max-width:1250px){#staged-layout{grid-template-columns:220px minmax(0,1fr)}#staged-layout>.panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#staged-layout .panel-block+.panel-block{border-top:0;border-left:1px solid var(--line)}#staged-layout .palette{max-height:800px}}
 @media(max-width:720px){#staged-layout{grid-template-columns:1fr;gap:14px}#staged-layout #st-palette{display:flex;overflow:auto;padding:6px 8px 12px;gap:5px}#staged-layout .palette{max-height:none}#staged-layout .st-stage-heading{padding:14px 12px 10px}#staged-layout .st-stage-heading h2{font-size:19px}#staged-layout .st-stage-heading .hint{font-size:14px}#staged-layout .st-sample-summary,#staged-layout .st-notice{padding:9px 12px;font-size:14px}#staged-layout .bench-bar{padding:12px}#staged-layout .bench-actions{margin-top:10px}#staged-layout .bench-actions .btn{flex:1}#staged-layout #st-scroll{height:390px}#staged-layout .st-operation-bar{padding:12px}#staged-layout .st-operation-grid{grid-template-columns:1fr 1fr}#staged-layout .st-operation-grid label:nth-of-type(3){grid-column:1/-1}#staged-layout .st-stage-tab{flex-basis:110px;padding:12px 7px}#staged-layout .st-output{grid-template-columns:1fr}#staged-layout .st-records{padding:14px 12px}#staged-layout>.panel{display:block;grid-column:auto}#staged-layout .panel-block+.panel-block{border-left:0;border-top:1px solid var(--line)}}
-/* Direct manipulation keeps controls attached to apparatus rather than an action menu. */
+/* Keep the apparatus art clear. Keyboard alternatives sit below the bench. */
 #staged-layout .di-device{touch-action:none;overflow:visible}
-#staged-layout .di-local{position:absolute;left:0;top:0;width:240px;height:240px;pointer-events:none}
-#staged-layout .di-local button{position:absolute;left:78px;top:85px;min-width:70px;min-height:36px;padding:6px 9px;border:1px solid #8eb6b2;border-radius:18px;background:#f2faf7;color:#176e69;font:inherit;font-size:13px;pointer-events:auto;touch-action:none;cursor:grab;box-shadow:0 2px 5px #173c4312}
-#staged-layout .di-local .di-pour{left:150px;top:65px}
-#staged-layout .di-local .di-stir{left:48px;top:180px}
-#staged-layout .di-local button:nth-child(2){top:124px}
-#staged-layout .di-local button:nth-child(3){top:163px}
-#staged-layout .di-local button.is-done{opacity:.55;cursor:default}
-#staged-layout .di-assist{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;visibility:hidden}
-#staged-layout .di-assist button{font:inherit;font-size:12px;border:0;background:transparent;color:#527078;padding:5px;text-decoration:underline;min-height:28px}
-#staged-layout .is-selected .di-assist,#staged-layout .di-device:focus-within .di-assist{visibility:visible}
+#staged-layout .di-keyboard{padding:10px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+#staged-layout .di-keyboard summary{width:fit-content;cursor:pointer}
+#di-keyboard-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+#di-keyboard-actions .btn{font-size:14px;min-height:34px;padding:5px 10px}
 #staged-layout .di-live{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:#f5f9f8;font-size:14px;color:var(--muted)}
 #staged-layout .di-live progress{width:110px;accent-color:#176e69;height:7px}
 #staged-layout .di-live .btn{padding:6px 9px;min-height:34px;font-size:13px}
 #staged-layout .di-output{color:#176e69;font-size:14px;line-height:1.6}
 #staged-layout #st-scroll{height:clamp(380px,calc(100vh - 350px),600px)}
 #staged-layout>.panel{grid-template-columns:1fr 1fr}
-.di-gesture-ghost{position:fixed;z-index:1000;width:240px;height:240px;pointer-events:none;opacity:.75;transform-origin:160px 80px;filter:drop-shadow(0 2px 3px #173c4320)}
+.di-gesture-ghost{position:fixed;z-index:1000;width:240px;height:240px;pointer-events:none;opacity:.75;transform-origin:120px 62px;filter:drop-shadow(0 2px 3px #173c4320)}
 .di-gesture-ghost.is-pour{transform:rotate(65deg)}
 .di-transfer-stream{position:fixed;z-index:1001;pointer-events:none;width:4px;height:40px;border-radius:3px;opacity:.75}
 .di-gesture-ghost.is-valid{filter:drop-shadow(0 0 4px #176e69a0)}
 #staged-layout .di-pouring>.device-visual{opacity:.35}
-@media(max-width:720px){#staged-layout #st-scroll{height:470px}#staged-layout .di-local button{min-height:40px}#staged-layout .di-assist{visibility:visible}#staged-layout .di-live{padding:10px}}
+@media(max-width:720px){#staged-layout #st-scroll{height:470px}#staged-layout .di-keyboard{padding-inline:10px}#staged-layout .di-live{padding:10px}}
 @media(prefers-reduced-motion:reduce){#staged-layout *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
