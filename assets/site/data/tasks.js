@@ -6,6 +6,7 @@
   root.GAS_TASKS = {
     schemaVersion: 1,
     tasks: [
+      { id: 'o2-lab-prep', title: '氧气的实验室制备', keywords: ['氧气', '制取氧气', '氧气的实验室制备', 'o2', '高锰酸钾', '氯酸钾', '过氧化氢'], textbook: { edition: '人教版', book: '初中 九年级上册', chapter: '第二单元', section: '课题3', stand: '制取氧气；实验活动1 氧气的实验室制取与性质' }, verified: false },
       { id: 'equilibrium-shift', title: '探究影响化学平衡移动的因素', keywords: ['探究影响化学平衡移动的因素', '化学平衡', '平衡移动', '勒夏特列', '浓度对平衡', '温度对平衡'], textbook: { edition: '人教版', book: '选择性必修1 化学反应原理', chapter: '第二章', stand: '实验活动1' }, verified: false },
       { id: 'precipitate-shift', title: '沉淀的转化', keywords: ['沉淀的转化', '沉淀转化', '沉淀的溶解', '溶度积', '氯化银', '碘化银', '氢氧化镁'], textbook: { edition: '人教版', book: '选择性必修1 化学反应原理', chapter: '第三章', stand: '实验3-4、实验3-5' }, verified: false },
       { id: 'salt-bridge-cell', title: '盐桥的作用', keywords: ['盐桥', '盐桥原电池', '双池原电池', '锌铜盐桥'], textbook: { edition: '人教版', book: '选择性必修1 化学反应原理', chapter: '第四章', stand: '实验4-1' }, verified: false },

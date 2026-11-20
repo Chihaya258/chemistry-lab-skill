@@ -76,7 +76,7 @@
     device('nh3-p-h2so4', 'purify', '洗气瓶·浓硫酸', 'dry-wrong', 'fatal', { in: true, out: true }, { art: 'p-h2so4', fx: 'p-h2so4', code: 'F-DRY-REACT', reason: '浓硫酸会吸收并与氨反应，不能用于干燥氨气。', config: washIn }),
     device('nh3-p-cacl2', 'purify', '干燥管·无水氯化钙', 'dry-wrong', 'fatal', { in: true, out: true }, { art: 'p-cacl2', fx: 'p-cacl2', code: 'F-DRY-REACT', reason: '无水氯化钙不作为本任务的氨气干燥剂，不能替代碱石灰。' }),
     device('nh3-c-down-air', 'collect', '集气瓶·向下排空气', 'collect', 'correct', { in: true, out: true }, { art: 'c-down-air', fx: 'c-up-air', config: downCollect, summary: '氨气密度比空气小，采用向下排空气法。' }),
-    device('nh3-c-water', 'collect', '集气瓶·排水法', 'collect-wrong', 'fatal', { in: true, out: true }, { art: 'c-water', fx: 'c-up-air', code: 'F-COLLECT-WRONG', reason: '氨气极易溶于水，不能用排水法收集。' }),
+    device('nh3-c-water', 'collect', '集气瓶·排水法', 'collect-wrong', 'fatal', { in: true }, { art: 'c-water', fx: 'c-up-air', code: 'F-COLLECT-WRONG', reason: '氨气极易溶于水，不能用排水法收集。' }),
     device('nh3-t-water-funnel', 'tail', '水吸收·倒扣漏斗', 'tail', 'correct', { in: true }, { art: 't-water-funnel', fx: 't-naoh-funnel', summary: '水吸收氨气，倒扣漏斗降低倒吸风险。' }),
     device('nh3-t-acid', 'tail', '稀酸吸收·防倒吸', 'tail-acid', 'correct', { in: true }, { art: 't-naoh-funnel', fx: 't-naoh-funnel', summary: '稀酸可吸收氨气；需设置防倒吸结构。' })
   ];
@@ -113,7 +113,7 @@
     device('so2-p-h2so4', 'purify', '洗气瓶·浓硫酸干燥', 'dry', 'correct', { in: true, out: true }, { art: 'p-h2so4', fx: 'p-h2so4', config: washIn }),
     device('so2-p-water', 'purify', '洗气瓶·水', 'wash-wrong', 'fatal', { in: true, out: true }, { art: 'p-water', fx: 'p-water', code: 'F-WATER-LOSS', reason: '二氧化硫易溶于水，水洗会损失目标气体。', config: washIn }),
     device('so2-c-up-air', 'collect', '集气瓶·向上排空气', 'collect', 'correct', { in: true, out: true }, { art: 'c-up-air', fx: 'c-up-air', config: upCollect }),
-    device('so2-c-water', 'collect', '集气瓶·排水法', 'collect-wrong', 'fatal', { in: true, out: true }, { art: 'c-water', fx: 'c-up-air', code: 'F-COLLECT-WRONG', reason: '二氧化硫易溶于水，不能用排水法收集。' }),
+    device('so2-c-water', 'collect', '集气瓶·排水法', 'collect-wrong', 'fatal', { in: true }, { art: 'c-water', fx: 'c-up-air', code: 'F-COLLECT-WRONG', reason: '二氧化硫易溶于水，不能用排水法收集。' }),
     device('so2-t-naoh-funnel', 'tail', '碱液吸收·倒扣漏斗', 'tail', 'correct', { in: true }, { art: 't-naoh-funnel', fx: 't-naoh-funnel' })
   ];
   var so2 = gasPack('so2-lab-prep', '二氧化硫的实验室制备', '二氧化硫', '铜与浓硫酸加热制取二氧化硫，浓硫酸干燥后向上排空气收集，尾气用碱液吸收。', '#c9cfd2', [gen, pur, col, tail], so2Devices, ['so2-g-heat-copper', 'so2-p-h2so4', 'so2-c-up-air', 'so2-t-naoh-funnel'], [
@@ -138,7 +138,35 @@
     { id: 'co2-4', role: 'collect', category: 'collect', label: '收集二氧化碳', narration: '为获得较干燥较纯的气体，二氧化碳从瓶底进入并向上排出空气；末端无需另接尾气装置。', ms: 3400, animation: { type: 'gasFill' } }
   ], ['常温发生，不加热', '饱和碳酸氢钠洗去氯化氢', '先洗涤后浓硫酸干燥', '向上排空气保留干燥目标', '不要求尾气装置'], { verified: false, stand: '人教版必修第二册p51制取与检验设计题' });
 
-  root.LAB_EXPERIMENTS = [cl2, nh3, ester, so2, co2];
+  /* 初中化学（人教版九年级上册）：氧气的实验室制备。 */
+  var o2Tube = cfg('tube', '试管口方向', 'down', [
+    { value: 'down', label: '试管口略向下倾斜' },
+    { value: 'up', label: '试管口向上倾斜' }
+  ], {
+    up: { code: 'F-TUBE-UP', reason: '加热固体药品时试管口应略向下倾斜，防止冷凝水倒流使试管炸裂。' }
+  });
+  var o2Start = cfg('start', '收集时机', 'steady', [
+    { value: 'steady', label: '气泡连续均匀后收集' },
+    { value: 'first-bubble', label: '一有气泡就收集' }
+  ], {
+    'first-bubble': { code: 'E-COLLECT-EARLY', reason: '刚开始逸出的气体主要是装置内的空气，应待气泡连续均匀后再收集。' }
+  });
+  var o2Devices = [
+    device('o2-g-kmno4', 'generate', '大试管·加热高锰酸钾', 'generate', 'correct', { out: true }, { art: 'g-heat-tube', fx: 'g-heat-tube', config: o2Tube, summary: '高锰酸钾受热分解产生氧气；试管口塞一团棉花并略向下倾斜。' }),
+    device('o2-g-kclo3', 'generate', '大试管·氯酸钾与二氧化锰共热', 'generate', 'correct', { out: true }, { art: 'g-heat-tube', fx: 'g-heat-tube', config: o2Tube, summary: '氯酸钾在二氧化锰催化下受热分解产生氧气。' }),
+    device('o2-g-h2o2', 'generate', '锥形瓶＋长颈漏斗·过氧化氢与二氧化锰', 'generate', 'correct', { out: true }, { art: 'controlled-conical', fx: 'controlled-conical', summary: '常温下过氧化氢在二氧化锰催化下分解产生氧气，不需要加热。' }),
+    device('o2-g-no-heat', 'generate', '不加热发生装置·固体药品', 'generate', 'fatal', { out: true }, { art: 'g-no-heat', fx: 'g-heat-tube', code: 'F-NO-HEAT', reason: '加热高锰酸钾或氯酸钾制取氧气必须加热，不加热的发生装置不能完成这一反应。' }),
+    device('o2-g-sealed', 'generate', '密闭加热装置', 'generate', 'fatal', { out: true }, { art: 'g-heat-tube', fx: 'g-heat-tube', code: 'F-SEALED', reason: '加热产生气体必须保留导出通路，密闭加热会使装置内压强过大。' }),
+    device('o2-c-water', 'collect', '集气瓶·排水法', 'collect', 'correct', { in: true }, { art: 'c-water', fx: 'c-water', config: o2Start, summary: '氧气不易溶于水，排水法收集到的气体较纯净。' }),
+    device('o2-c-up-air', 'collect', '集气瓶·向上排空气', 'collect', 'correct', { in: true }, { art: 'c-up-air', fx: 'c-up-air', config: upCollect, summary: '氧气密度略大于空气，可用向上排空气法收集。' }),
+    device('o2-c-down-air', 'collect', '集气瓶·向下排空气', 'collect', 'fatal', { in: true }, { art: 'c-down-air', fx: 'c-down-air', code: 'F-COLLECT-WRONG', reason: '氧气密度比空气大，向下排空气法会把氧气从瓶口散失，收集不到较纯氧气。' })
+  ];
+  var o2 = gasPack('o2-lab-prep', '氧气的实验室制备', '氧气', '加热高锰酸钾制取氧气，排水法收集；也可用氯酸钾与二氧化锰共热，或常温分解过氧化氢。', '#dbe8ee', [gen, col], o2Devices, ['o2-g-kmno4', 'o2-c-water'], [
+    { id: 'o2-1', role: 'generate', category: 'generate', label: '产生氧气', narration: '高锰酸钾受热分解，产生无色氧气沿导管导出；试管口略向下倾斜并塞棉花。', ms: 3200, animation: { type: 'gasEmit' } },
+    { id: 'o2-2', role: 'collect', category: 'collect', label: '排水法收集', narration: '气泡连续均匀后开始收集，集气瓶内的水被逐渐排出，收集满后在水下盖好玻璃片。', ms: 3400, animation: { type: 'gasFill' } }
+  ], ['加热固体时试管口略向下倾斜并塞棉花', '氧气可用排水法或向上排空气法收集', '气泡连续均匀后再开始收集', '用带火星木条检验，木条复燃说明是氧气'], { verified: false, book: '初中 九年级上册', stand: '第二单元 课题3 制取氧气；实验活动1 氧气的实验室制取与性质' });
+
+  root.LAB_EXPERIMENTS = [cl2, nh3, ester, so2, co2, o2];
   root.LAB_EXPERIMENTS.forEach(function (pack) {
     if (pack.id === 'cl2-lab-prep') return; // Keep legacy data objects untouched.
     pack.devicesData.devices.forEach(function (d) {

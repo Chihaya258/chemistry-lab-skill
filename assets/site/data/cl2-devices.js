@@ -2,7 +2,7 @@
 (function(root){
 var reverse='洗气瓶应长管进、短管出；短进长出会使瓶内压强升高，将液体压入长管并可能带向后续装置，不能正常鼓泡洗气。';
 function washConfig(acid){return {key:'tube',label:'导管接口',default:'long-in',options:[{value:'long-in',label:'长管进、短管出'},{value:'short-in',label:'短管进、长管出'}],issues:{'short-in':{code:'E-PORT-REVERSE',severity:'error',reason:acid?'洗气瓶短进长出会将浓硫酸压入长管，可能把酸液带向后续装置，不能正常鼓泡干燥。':reverse}}};}
-function device(id,category,name,hint,summary,role,verdict,config,code,reason){return {defId:id,category:category,name:name,hint:hint,summary:summary,role:role,verdict:verdict,config:config||null,ports:{in:category!=='generate',out:category!=='tail'},code:code,reason:reason};}
+function device(id,category,name,hint,summary,role,verdict,config,code,reason){return {defId:id,category:category,name:name,hint:hint,summary:summary,role:role,verdict:verdict,config:config||null,ports:{in:category!=='generate',out:category!=='tail'&&id!=='c-water'},code:code,reason:reason};}
 root.CL2_DEVICES={schemaVersion:1,taskId:'cl2-lab-prep',categories:[{key:'generate',label:'发生装置',order:1,weight:20},{key:'purify',label:'除杂装置',order:2,weight:25},{key:'collect',label:'收集装置',order:3,weight:20},{key:'tail',label:'尾气处理',order:4,weight:15},{key:'ports',label:'接口连接',order:5,weight:20}],devices:[
 device('g-heat-flask','generate','圆底烧瓶＋分液漏斗','固液加热，可控制加液','固体与液体加热反应，分液漏斗控制加液。','generate','correct'),
 device('g-heat-tube','generate','大试管＋单孔塞','固液加热（简易替代）','预先装入固液反应物后加热，不能只加热固体；标准方案采用圆底烧瓶与分液漏斗。','generate','correct'),

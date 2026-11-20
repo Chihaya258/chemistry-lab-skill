@@ -4,7 +4,7 @@
  */
 (function (root) {
   'use strict';
-  var BOOKS = ['必修 第一册', '必修 第二册', '选择性必修1 化学反应原理', '选择性必修2 物质结构与性质', '选择性必修3 有机化学基础'];
+  var BOOKS = ['初中 九年级上册', '必修 第一册', '必修 第二册', '选择性必修1 化学反应原理', '选择性必修2 物质结构与性质', '选择性必修3 有机化学基础'];
   var host = null, task = null, state = null, practice = null, active = false;
   var mode = 'practice', selected = null, keyboardTool = null, pending = [], paused = false;
   var frame = 0, previousTime = 0, suppressClick = false, gesture = null, cache = Object.create(null);

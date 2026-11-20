@@ -122,6 +122,13 @@
       { key: 'operation', label: '操作要点', weight: 15, run: function () { return fatal.length ? fail('存在不适合乙酸乙酯制备的反应或接收装置。', [], fatal) : ok('反应、导出、接收操作角色齐全。'); } },
       { key: 'ports', label: '接口连接', weight: 20, run: function () { return errors.length ? fail(errors[0].reason, errors) : ok('反应端到接收端连接正确。'); } }
     ];
+    else if (task === 'o2-lab-prep') rules = [
+      { key: 'generate', label: '发生装置', weight: 25, run: function () { var a = instances(byId, function (d) { return d.category === 'generate'; }); var okgen = a.length === 1 && ['o2-g-kmno4', 'o2-g-kclo3', 'o2-g-h2o2'].indexOf(a[0].defId) >= 0; return one(a, '发生装置', errors) && okgen ? ok('发生装置属于制取氧气的三种标准方案之一。') : fail('应选择加热高锰酸钾、氯酸钾与二氧化锰共热，或过氧化氢与二氧化锰常温分解的发生装置。'); } },
+      { key: 'material', label: '药品与条件', weight: 20, run: function () { var a = instances(byId, function (d) { return d.category === 'generate'; }); if (!a.length) return fail('缺少发生装置。'); if (a[0].defId === 'o2-g-h2o2') return ok('常温分解过氧化氢，不需要加热。'); if (a[0].config.tube === 'up') return fail('加热固体药品时试管口应略向下倾斜。'); return ok('加热固体药品，试管口略向下倾斜。'); } },
+      { key: 'collect', label: '收集装置', weight: 25, run: function () { var c = instances(byId, function (d) { return d.category === 'collect'; }); if (!one(c, '收集装置', errors)) return fail('收集装置数量不正确。', errors); return (c[0].defId === 'o2-c-water' || c[0].defId === 'o2-c-up-air') ? ok('氧气可用排水法或向上排空气法收集。') : fail('氧气密度比空气大且不易溶于水，不能向下排空气收集。'); } },
+      { key: 'operation', label: '操作要点', weight: 15, run: function () { var c = instances(byId, function (d) { return d.category === 'collect'; }); if (c.length === 1 && c[0].config && c[0].config.start === 'first-bubble') return fail('刚开始逸出的气体主要是空气，应待气泡连续均匀后再收集。'); return ok('收集时机与检验操作符合教材要求。'); } },
+      { key: 'ports', label: '接口连接', weight: 15, run: function () { return errors.length ? fail(errors[0].reason, errors) : ok('发生装置到收集装置连接正确。'); } }
+    ];
     else rules = [
       { key: 'generate', label: '发生装置', weight: 20, run: function () { var a = instances(byId, function (d) { return d.category === 'generate'; }); return one(a, '发生装置', errors) && ((task === 'nh3-lab-prep' && a[0].defId === 'nh3-g-heat-tube') || (task === 'so2-lab-prep' && a[0].defId === 'so2-g-heat-copper') || (task === 'co2-lab-prep' && a[0].defId === 'co2-g-marble-hcl')) ? ok('发生装置与反应条件符合本任务。') : fail('发生装置或反应条件不符合本任务。'); } },
       { key: 'purify', label: '净化/干燥', weight: 25, run: function () { var p = instances(byId, function (d) { return d.category === 'purify'; }); var good = task === 'nh3-lab-prep' ? hasDef(p, 'nh3-p-quicklime') : task === 'so2-lab-prep' ? hasDef(p, 'so2-p-h2so4') : hasDef(p, 'co2-p-nahco3') && hasDef(p, 'co2-p-h2so4'); return good ? ok('净化与干燥目标明确，顺序正确。') : fail('缺少本任务规定的净化/干燥装置或顺序。'); } },
