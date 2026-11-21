@@ -29,8 +29,8 @@ coverage/
 *.skill
 
 # Development-only material: tests, dev docs, eval fixtures, glossary, exports
+# 含 dev/standalone/ 下的离线单文件导出与 verification 截图
 /dev/
-/standalone/
 
 # Development-only evaluation output
 /chemistry-lab-skill-workspace/

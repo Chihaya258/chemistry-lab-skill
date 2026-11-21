@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const root = 'assets/site';
-const out = 'standalone/化学实验操作台.html';
+const out = process.argv[2] || 'dev/standalone/化学实验操作台.html';
 const index = readFileSync(join(root, 'index.html'), 'utf8');
 const files = [
   'data/tasks.js',
@@ -39,5 +39,6 @@ for (const file of files) {
   html = html.replace(tag, () => source);
 }
 html = html.replace('</body>', '<script>try{if(!document.querySelectorAll(".device-card").length)document.getElementById("btn-standard").click();}catch(e){}</script>\n</body>');
+mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, html, 'utf8');
 console.log('wrote ' + out + ' (' + Buffer.byteLength(html) + ' bytes)');
