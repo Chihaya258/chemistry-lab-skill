@@ -13,7 +13,23 @@ export function lookupTask(request) {
     if (/^[a-z0-9]+$/.test(k)) return new RegExp('(^|[^a-z0-9])' + k + '($|[^a-z0-9])').test(text);
     return text.includes(k);
   }));
-  return { schemaVersion: 1, status: matches.length ? 'matched' : 'not-found', request: String(request ?? ''), matches: matches.map(t => ({ id: t.id, title: t.title, verified: t.verified, entry: 'assets/site/index.html?task=' + encodeURIComponent(t.id) })), available: tasks.map(t => ({ id: t.id, title: t.title })) };
+  return {
+    schemaVersion: 1,
+    status: matches.length ? 'matched' : 'not-found',
+    request: String(request ?? ''),
+    // 入口必须由本地静态服务提供：受控浏览器会在 file:// 下拦截 styles.css 与各 .js 子资源，
+    // 直接双击 index.html 只会得到没有样式、选择框为空的页面。
+    serve: 'node scripts/serve.mjs',
+    matches: matches.map(t => ({
+      id: t.id,
+      title: t.title,
+      verified: t.verified,
+      task: t.id,
+      entry: '/assets/site/index.html?task=' + encodeURIComponent(t.id),
+      serve: 'node scripts/serve.mjs --task=' + t.id
+    })),
+    available: tasks.map(t => ({ id: t.id, title: t.title }))
+  };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.argv[2]) { console.error('Usage: node scripts/lookup-task.mjs "实验名称"'); process.exitCode = 2; }

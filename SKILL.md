@@ -5,7 +5,7 @@ description: 化学实验操作台 Skill：引导装置搭建、分步操作、�
 
 # 化学实验操作台 Skill
 
-组织“搭建/操作 → 规则评价 → 判正后现象演示”。同一网页选择器提供十八个任务：气体制备实验使用各自装置链规则；粗盐提纯和海带提碘使用直接操作与阶段样品规则；九项比较实验使用独立比较槽和定性结果规则。网页执行确定性规则，宿主智能体读取导出方案并复核讲评；网页无需密钥、常驻服务或 AI API。
+组织“搭建/操作 → 规则评价 → 判正后现象演示”。同一网页选择器提供十八个任务：气体制备实验使用各自装置链规则；粗盐提纯和海带提碘使用直接操作与阶段样品规则；九项比较实验使用独立比较槽和定性结果规则。网页执行确定性规则，宿主智能体读取导出方案并复核讲评；网页无需密钥与 AI API，但要经 `scripts/serve.mjs` 的本地静态服务访问，不能直接用 `file://` 打开。
 
 ## 先查题库
 
@@ -19,13 +19,23 @@ node scripts/lookup-task.mjs "海带提碘"
 
 脚本读取 [tasks.js](assets/site/data/tasks.js) 的 `globalThis.GAS_TASKS.tasks`，按目录关键词匹配；无 Node 时读取同一目录并披露人工匹配，不凭印象扩展。英文缩写按词边界匹配，NaCl2 不代表 Cl2。
 
-- `matched`：使用条目的 `entry`，形如 `assets/site/index.html?task=<taskId>`。十八个 ID 为 `o2-lab-prep`、`galvanic-cell`、`reaction-rate`、`glucose-tests`、`thermal-change`、`equilibrium-shift`、`precipitate-shift`、`salt-bridge-cell`、`phenol-properties`、`crystal-preparation`、`ethene-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`salt-purification`、`seaweed-iodine`；其中 `o2-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`ethene-lab-prep` 七项为装置链气体制备任务，中间九项为比较任务，最后两项为直接操作分步任务。
+- `matched`：使用条目的 `serve` 启动本地服务，再用 `entry`（形如 `/assets/site/index.html?task=<taskId>`）访问。**不要直接双击或 `file://` 打开 `assets/site/index.html`**：受控浏览器会拦截同目录的 `styles.css` 与十余个 `.js` 子资源，页面会失去样式、选择框为空、候选装置加载不出来——这是入口方式错误，不是技能损坏。十八个 ID 为 `o2-lab-prep`、`galvanic-cell`、`reaction-rate`、`glucose-tests`、`thermal-change`、`equilibrium-shift`、`precipitate-shift`、`salt-bridge-cell`、`phenol-properties`、`crystal-preparation`、`ethene-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`salt-purification`、`seaweed-iodine`；其中 `o2-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`ethene-lab-prep` 七项为装置链气体制备任务，中间九项为比较任务，最后两项为直接操作分步任务。
 - `not-found`：说明“本版暂未收录「X」；可以改选已收录实验，或另行扩充题库。”不套用其他实验的装置、试剂和现象，也不推断教材没有该内容。
 - 无具体名称时说明范围并请用户选择；多个实验分别查询、分别报告。
 
-## 搭建与操作
+## 启动操作台
 
-提供 [固定实验台](assets/site/index.html) 加 `?task=<taskId>` 的可点击入口；仅未指定任务时使用无参数入口。完整目录可双击离线打开或原样托管；需要单文件时运行 `node scripts/build-standalone.mjs` 生成 `dev/standalone/化学实验操作台.html`（开发目录，随 `dev/` 忽略，不随技能分发）。不要虚构在线地址或每次生成新网页；宿主不能打开附件时，说明下载解压后用浏览器打开。
+**调用操作台时必须先起一个本地服务，不要直接打开文件夹里的 `index.html`。** `file://` 下浏览器会拦截同目录的样式与脚本子资源，页面会显示但没有样式、实验选择框为空、候选装置加载不出来。
+
+```bash
+node scripts/serve.mjs                       # 打开 http://127.0.0.1:4173/assets/site/index.html
+node scripts/serve.mjs --task=cl2-lab-prep   # 直接进入指定实验
+node scripts/serve.mjs --port=5000 --open    # 换端口并自动打开浏览器
+```
+
+脚本只读提供 `assets/site/**`，其他技能文件与上级目录返回 404；端口占用自动顺延；按 `Ctrl+C` 结束；进程在后台运行时保留日志便于排查。要求 Node 18+，不联网、不需要密钥。
+
+随后给出入口 `/assets/site/index.html?task=<taskId>`（未指定任务时用无参数入口），完整目录可原样托管到任意静态服务。只有用户无法运行服务时，才运行 `node scripts/build-standalone.mjs` 生成单文件 `dev/standalone/化学实验操作台.html` 作为兜底：该文件把样式与脚本全部内联，可双击离线打开。开发目录 `dev/` 随技能忽略，不随技能分发；不要虚构在线地址或每次生成新网页。
 
 原五实验：分类随任务切换。气体任务通常为发生、净化/干燥、收集、尾气处理，乙酸乙酯为反应、接收/分离。拖入候选或点选后落位；点上游出口和下游入口吸附，或用连接管理。拖动/方向键移动已连接组；相邻摆放不等于连接，吸附不代替化学评价。
 
@@ -87,5 +97,5 @@ node scripts/evaluate-build.mjs "用户方案文件的路径"
 
 - 来源含正文制法、性质实验、设计题与分离提纯，不能都称独立制备实验。p29、p106整页核实和 RSC 末端证据见 [教材依据](docs/教材依据.md)。具体印次未冻结，目录仍为 `verified:false`。
 - SVG、颜色、气泡、结晶和吸收动画均为教学示意，不预测真实浓度、速率、纯度、产率或安全性，不提供实际用量、浓度、温度或现场操作规程。
-- 网页离线、不上传、不包含 API 密钥。宿主需能读取文件；Node 18+ 用于目录查询和规则复核。新增任务须同步数据、图形、规则、页面、导出导入、CLI 与测试。
+- 网页经本地静态服务访问，离线、不上传、不包含 API 密钥。宿主需能读取文件并运行 Node 18+（目录查询、规则复核、启动 `scripts/serve.mjs`）。新增任务须同步数据、图形、规则、页面、导出导入、CLI 与测试。
 - 按需阅读 [教材依据](docs/教材依据.md) 的原页核实、补充来源与引用边界。开发文档、验收记录、直接操作设计、选必候选与接入设计属于开发资料，只保留在本地 `dev/` 目录且不分发。历史五实验回归 `530/530`、旧氯气 `352/352`、Edge `41/41`（控制台错误0）不覆盖新增分步与比较任务，不据此声称新增 QA 已通过。

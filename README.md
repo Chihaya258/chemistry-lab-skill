@@ -33,7 +33,19 @@
 
 ## 立即体验
 
-保留完整目录，浏览器打开 [实验台](assets/site/index.html)。不用安装依赖、启动服务或输入密钥，也可原样托管整个 [site 目录](assets/site/)。需要单文件时运行 `node scripts/build-standalone.mjs`，生成 [独立 HTML](dev/standalone/化学实验操作台.html)；生成目录随 `dev/` 一并被忽略，双击生成文件即可离线使用。
+**必须经本地服务打开，不要直接双击 `assets/site/index.html`。** 受控浏览器会在 `file://` 下拦截同目录的 `styles.css` 与各 `.js` 子资源，页面会变成没有样式、选择框为空、候选装置加载不出来的样子；这不是技能损坏。
+
+在技能目录执行：
+
+```bash
+node scripts/serve.mjs                       # 打开 http://127.0.0.1:4173/assets/site/index.html
+node scripts/serve.mjs --task=cl2-lab-prep   # 直接进指定实验
+node scripts/serve.mjs --port=5000 --open    # 换端口并自动打开浏览器
+```
+
+服务只读提供 `assets/site/**`，其他技能文件与上级目录一律 404，端口被占用时自动顺延，按 `Ctrl+C` 结束。`port` 也可用环境变量 `PORT` 指定。要求 Node 18+，不联网、不需要密钥。
+
+需要单文件（例如用户无法运行服务）时，运行 `node scripts/build-standalone.mjs` 生成 [独立 HTML](dev/standalone/化学实验操作台.html)；该目录随 `dev/` 一并被忽略。单文件把样式与脚本全部内联，可以直接双击离线使用，这是无法启动服务时的兜底方案，不是首选入口。
 
 气体制备实验（氯气、氨、乙酸乙酯、二氧化硫、二氧化碳、氧气、乙烯）：按动态分类放置装置，点上游出口与下游入口吸附，也可使用连接管理；拖动或方向键移动整个已连接组。点击“评价装置”，五维全部通过、无致命错误且总分≥85后解锁播放。乙酸乙酯按反应/接收分类，二氧化碳重点检查净化、干燥与收集。
 
@@ -51,12 +63,13 @@
 
 ## 技能如何使用
 
-入口是 [SKILL.md](SKILL.md)，资源已内置。宿主需支持技能指令和本地文件；Node 18+ 用于查询与复核，网页本身不需要 Node。
+入口是 [SKILL.md](SKILL.md)，资源已内置。宿主需支持技能指令和本地文件；Node 18+ 用于查询与复核，**也用于启动本地静态服务访问网页**。
 
 可对智能体说“练习粗盐提纯”“演示海带提碘”或“检查这份导出方案，先给一处提示”。智能体先查题库；制氢气等未收录请求仍说明范围。在技能目录运行：
 
 ```bash
 node scripts/lookup-task.mjs "粗盐提纯"
+node scripts/serve.mjs --task=salt-purification
 node scripts/evaluate-build.mjs "用户方案文件的路径"
 ```
 
@@ -64,11 +77,11 @@ node scripts/evaluate-build.mjs "用户方案文件的路径"
 
 ## 交付与验证边界
 
-ZIP 包只保留 skill 运行时文件：[SKILL.md](SKILL.md)、[assets](assets/)、[scripts](scripts/)（`lookup-task.mjs`、`evaluate-build.mjs`、`build-standalone.mjs`）和 [docs/教材依据.md](docs/教材依据.md)；技能安装包名为 `chemistry-lab-skill.skill`。`.skill` 使用通用技能 ZIP 封装，不含开发测试样例。TeleAgent 提交格式、附件打开与平台脚本权限尚未验证，不声称已上架，不包含 API key。
+ZIP 包只保留 skill 运行时文件：[SKILL.md](SKILL.md)、[assets](assets/)、[scripts](scripts/)（`lookup-task.mjs`、`evaluate-build.mjs`、`serve.mjs`、`build-standalone.mjs`）和 [docs/教材依据.md](docs/教材依据.md)；技能安装包名为 `chemistry-lab-skill.skill`。`.skill` 使用通用技能 ZIP 封装，不含开发测试样例。TeleAgent 提交格式、附件打开与平台脚本权限尚未验证，不声称已上架，不包含 API key。
 
 测试脚本、验收记录、设计文档、evals 与术语表属于开发资料，放在本地 `dev/` 目录并已由 `.gitignore` 排除，不随 skill 分发。
 
-九项比较实验的模型检查 `228/228`，源码与离线 HTML 浏览器检查各 `58/58`；分册分组检查源码与离线各 `6/6`；两项直接操作实验源码与离线各 `29/29`，七项气体制备实验浏览器源码与离线各 `57/57`。回归规则检查为多实验 `722/722`、氯气及气体制备 `354/354`，直接模型 `30/30`、底层分步引擎 `40/40`，集成 `10/10`。检查脚本在 `dev/`；输入方式边界见 `dev/验收记录.md`。尚无独立 AI 对照测试结果。
+九项比较实验的模型检查 `228/228`，源码与离线 HTML 浏览器检查各 `58/58`；分册分组检查源码与离线各 `6/6`；两项直接操作实验源码与离线各 `29/29`，七项气体制备实验浏览器源码与离线各 `57/57`。回归规则检查为多实验 `722/722`、氯气及气体制备 `354/354`，直接模型 `30/30`、底层分步引擎 `40/40`，集成 `10/10`；本地服务入口检查 `31/31`（样式与全部脚本经 http 返回 200，越界路径 404）。检查脚本在 `dev/`；输入方式边界见 `dev/验收记录.md`。尚无独立 AI 对照测试结果。
 
 ## 维护资料
 
