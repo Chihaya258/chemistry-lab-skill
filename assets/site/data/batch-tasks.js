@@ -11,7 +11,9 @@
     kscn: '硫氰化钾溶液', ironpowder: '铁粉', k2cr2o7: '重铬酸钾溶液', h2so4: '稀硫酸（另配）',
     cucl2: '氯化铜溶液', nacl: '氯化钠溶液', ki: '碘化钾溶液', na2s: '硫化钠溶液',
     mgcl2: '氯化镁溶液', znso4: '硫酸锌溶液', phenol: '苯酚溶液', bromine: '饱和溴水',
-    hcl: '盐酸', sulfur: '硫黄', iodine: '碘', brine: '饱和食盐水'
+    hcl: '盐酸', sulfur: '硫黄', iodine: '碘', brine: '饱和食盐水',
+    magnesium: '镁条', baoh2: '氢氧化钡晶体', nh4cl: '氯化铵晶体',
+    rod: '玻璃棒', thermometer: '温度计', wood: '滴水的木片'
   };
   function slot(id, label, art) { return { id: id, label: label, art: art || 'tube', role: art === 'meter' ? 'readout' : 'vessel' }; }
   function action(id, label, tool, target, needs, effect, observation, options) {
@@ -218,6 +220,28 @@
     ]
   };
 
+  var thermal = {
+    id: 'thermal-change', title: '放热反应与吸热反应', shortTitle: '放热与吸热',
+    stages: [
+      stage('exo', '放热反应：盐酸与镁', '向盐酸中放入打磨光亮的镁条，观察气泡并用温度计比较反应前后的温度。',
+        [slot('tube', '盐酸与镁条', 'tube'), slot('thermo', '温度计读数', 'thermometer')],
+        [action('acid', '加入稀盐酸', 'hcl', 'tube', [], { fill: 0.55, liquid: '#eef2f2' }, ''),
+          action('read', '测量反应前温度', 'thermometer', 'thermo', ['acid'], { trend: 'steady' }, '记录反应前的温度。'),
+          action('mg', '放入镁条', 'magnesium', 'tube', ['read'], { effect: 'bubbles' }, '镁条表面产生大量气泡。', { runMs: 900 }),
+          action('hot', '观察温度变化', 'thermometer', 'thermo', ['mg'], { trend: 'up' }, '温度计示数升高，试管外壁变热。', { result: true })],
+        '温度升高说明该反应把化学能转化为热能，属于放热反应。'),
+      stage('endo', '吸热反应：氢氧化钡晶体与氯化铵', '把烧杯放在滴有水的木片上，混合两种晶体并快速搅拌，再观察温度和木片。',
+        [slot('cup', '烧杯中的混合晶体', 'beaker'), slot('pad', '滴水的木片', 'wood'), slot('thermo', '温度计读数', 'thermometer')],
+        [action('drip', '在木片上滴几滴水', 'water', 'pad', [], { frozen: false }, ''),
+          action('baoh2', '加入氢氧化钡晶体', 'baoh2', 'cup', ['drip'], { solid: true }, ''),
+          action('nh4cl', '加入氯化铵晶体', 'nh4cl', 'cup', ['baoh2'], { solid: true }, ''),
+          action('stir', '快速搅拌', 'rod', 'cup', ['nh4cl'], { effect: 'cloudy' }, '闻到刺激性气味，杯壁明显变凉。', { runMs: 900 }),
+          action('cold', '观察温度变化', 'thermometer', 'thermo', ['stir'], { trend: 'down' }, '温度计示数降低，说明反应吸收热量。'),
+          action('freeze', '观察木片上的水', 'water', 'pad', ['cold'], { frozen: true }, '木片上的水结成冰，烧杯与木片粘在一起。', { result: true })],
+        '两种晶体反应时吸收热量，使木片上的水结冰，属于吸热反应。')
+    ]
+  };
+
   root.BATCH_TOOLS = tools;
-  root.BATCH_TASKS = [galvanic, rate, glucose, equilibrium, precipitate, cell, phenol, crystal];
+  root.BATCH_TASKS = [galvanic, rate, glucose, equilibrium, precipitate, cell, phenol, crystal, thermal];
 })(globalThis);

@@ -16,6 +16,7 @@
       { id: 'galvanic-cell', title: '化学能转化成电能', keywords: ['化学能转化成电能', '原电池', '简易原电池', '锌铜电池', '电极材料'], textbook: { edition: '人教版', book: '必修 第二册', stand: '实验活动6 化学能转化成电能' }, verified: false },
       { id: 'reaction-rate', title: '化学反应速率的影响因素', keywords: ['化学反应速率', '反应速率', '速率影响因素', '催化剂'], textbook: { edition: '人教版', book: '必修 第二册', stand: '实验活动7 化学反应速率的影响因素' }, verified: false },
       { id: 'glucose-tests', title: '葡萄糖的检验', keywords: ['葡萄糖', '银镜', '新制氢氧化铜', '糖的检验'], textbook: { edition: '人教版', book: '必修 第二册', stand: '实验7-7' }, verified: false },
+      { id: 'thermal-change', title: '放热反应与吸热反应', keywords: ['放热反应', '吸热反应', '放热', '吸热', '镁条', '氢氧化钡', '氯化铵'], textbook: { edition: '人教版', book: '必修 第二册', chapter: '第六章', section: '第一节', stand: '实验6-1、实验6-2' }, verified: false },
       {
         id: 'cl2-lab-prep', title: '氯气的实验室制备',
         keywords: ['氯气', '氯气的实验室制备', '氯气制备', '制氯气', '制取氯气', 'cl2', 'cl₂'],

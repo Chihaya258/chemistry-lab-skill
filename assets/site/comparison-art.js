@@ -29,11 +29,13 @@
     mgcl2: ['MgCl₂', '#ecf3f5'], znso4: ['ZnSO₄', '#e9f1f4'],
     phenol: ['C₆H₅OH', '#efe8d8'], bromine: ['Br₂', '#c78b4a'],
     hcl: ['HCl', '#eef2f2'], sulfur: ['S', '#e8d45c'],
-    iodine: ['I₂', '#8d6fa8'], brine: ['饱和食盐水', '#eaf2f4']
+    iodine: ['I₂', '#8d6fa8'], brine: ['饱和食盐水', '#eaf2f4'],
+    /* 放热/吸热对照新增试剂。 */
+    baoh2: ['Ba(OH)₂', '#eef2f0'], nh4cl: ['NH₄Cl', '#f4f7f5']
   };
   /* 旧试剂标签固定 15 号字；新增键按字数自适应，保证旧卡片渲染零差异。 */
   var LEGACY_REAGENTS = { thiosulfate: 1, acid: 1, peroxide: 1, mno2: 1, fecl3: 1, cuso4: 1, naoh: 1, agno3: 1, ammonia: 1, glucose: 1 };
-  var SOLID_REAGENTS = { mno2: 1, ironpowder: 1, sulfur: 1, iodine: 1 };
+  var SOLID_REAGENTS = { mno2: 1, ironpowder: 1, sulfur: 1, iodine: 1, baoh2: 1, nh4cl: 1 };
   function reagentFont(id, text) {
     if (own(LEGACY_REAGENTS, id)) return 15;
     return text.length > 6 ? 11 : text.length > 4 ? 13 : 15;
@@ -65,6 +67,27 @@
       path('M76 184 L123 196 L127 205 L80 194Z', color[0]) +
       path('M123 196 L168 52 L172 61 L127 205Z', color[0]) +
       path('M87 176 L126 51 M119 185 L157 63 M91 184 L100 186 M95 174 L104 176', null, stroke('#f7faf9', 1.6));
+  }
+
+  /* 镁条是盘绕的细金属带：一条连续的螺旋，不是试剂瓶。 */
+  function magnesiumStrip() {
+    var cx = 118, cy = 146, turns = 3.15, steps = 96, points = [];
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps * turns * Math.PI * 2;
+      var radius = 17 + (t / (Math.PI * 2)) * 9.5;
+      points.push((cx + Math.cos(t) * radius).toFixed(1) + ' ' + (cy + Math.sin(t) * radius * 0.62).toFixed(1));
+    }
+    var spiral = 'M' + points.join(' L');
+    var tail = 'M' + points[points.length - 1].replace(' ', ' ') + ' L204 96 L196 84';
+    var body = path(spiral, null, stroke('#a9b5ba', 11) + ' stroke-linecap="round" stroke-linejoin="round"') +
+      path(spiral, null, stroke('#e8eff1', 7) + ' stroke-linecap="round" stroke-linejoin="round"') +
+      path(spiral, null, stroke('#ffffff', 2) + ' stroke-linecap="round" stroke-linejoin="round" ' + opacity(.8));
+    var end2 = path(tail, null, stroke('#a9b5ba', 11) + ' stroke-linecap="round" stroke-linejoin="round"') +
+      path(tail, null, stroke('#e8eff1', 7) + ' stroke-linecap="round" stroke-linejoin="round"');
+    return '<g data-ca-magnesium="true">' + body + end2 +
+      path('M196 90 l-6 -12', null, stroke('#8d9ba0', 2) + ' stroke-linecap="round"') +
+      path('M76 190 l-7 7 M90 184 l-6 8', null, stroke('#c6d0d3', 1.4) + ' stroke-linecap="round"') +
+      '</g>';
   }
 
   function wire() {
@@ -142,6 +165,18 @@
       var progress = state.progress == null ? 1 : unit(state.progress, 1);
       var second = Boolean(ids[1]) && (current || !ids[0]);
       body += bubbles(second ? 152 : 101, level + 7, 169, 12, 7, state, progress);
+    }
+    if (state.solid === true) {
+      body += '<g data-ca-solid="true">' +
+        [[86, 191, 5], [100, 195, 4.2], [116, 190, 5.4], [132, 195, 4.6], [148, 191, 4.2], [110, 186, 3.6], [140, 187, 3.4]].map(function (g) {
+          return path('M' + g[0] + ' ' + g[1] + ' l' + g[2] + ' -' + (g[2] + 2) + ' l' + (g[2] + 1) + ' ' + (g[2] + 1) + ' l-' + (g[2] + 1) + ' ' + (g[2] + 1) + 'Z', '#f1f5f2', stroke(RIM, 1));
+        }).join('') + '</g>';
+    }
+    if (state.effect === 'cloudy') {
+      var haze = state.progress == null ? 1 : unit(state.progress, 1);
+      body += '<g data-ca-effect="cloudy" ' + opacity(.72 * haze) + '>' +
+        path('M72 ' + (level + 22) + ' Q96 ' + (level + 10) + ' 120 ' + (level + 20) + ' Q144 ' + (level + 8) + ' 168 ' + (level + 22) + ' V186 Q172 197 160 197 H80 Q68 197 68 186Z', '#f2f6f4', 'stroke="none"') +
+        '</g>';
     }
     return body + path('M52 71 H174 M72 97 V125 M163 96 h8 M157 112 h14 M163 128 h8 M157 144 h14 M163 160 h8 M157 176 h14');
   }
@@ -433,6 +468,51 @@
     return body;
   }
 
+  /* ---------- 放热/吸热对照新增器材 ---------- */
+  /* 温度计读数只表示方向（升高/降低/与室温相近），不给具体数值。 */
+  function thermometer(state) {
+    var trend = state.trend === 'up' || state.trend === 'down' ? state.trend : 'steady';
+    var top = trend === 'up' ? 78 : trend === 'down' ? 150 : 114;
+    var body = circle(120, 194, 15, '#c9422f', stroke(INK, 1.7)) +
+      rect(114, 46, 12, 148, GLASS, 'stroke="' + INK + '" stroke-width="1.7" rx="6"') +
+      path('M120 ' + top + ' V192', null, stroke('#c9422f', 6)) +
+      path('M126 62 h8 M126 78 h8 M126 94 h8 M126 110 h8 M126 126 h8 M126 142 h8 M126 158 h8', null, stroke(RIM, 1.1)) +
+      path('M136 60 V42', null, stroke(RIM, 1.2)) + circle(136, 39, 3.4, null, stroke(RIM, 1.2));
+    var mark = trend === 'up'
+      ? path('M172 96 V62 M164 72 L172 60 L180 72', null, stroke('#c9422f', 2.4))
+      : trend === 'down'
+        ? path('M172 96 V130 M164 120 L172 132 L180 120', null, stroke('#2f6f93', 2.4))
+        : path('M164 96 h16', null, stroke(RIM, 2.2));
+    return '<g data-ca-thermo="true" data-ca-trend="' + trend + '">' + body + mark + '</g>';
+  }
+
+  function rod(state) {
+    var moving = state.moving === true;
+    return path('M62 202 L158 46', null, stroke('#eef4f6', 7)) +
+      path('M62 202 L158 46', null, stroke(RIM, 1.5)) +
+      circle(158, 46, 5.5, GLASS, stroke(INK, 1.6)) +
+      (moving ? path('M74 168 q-14 -6 -22 -14 M92 146 q-16 -4 -26 -12', null, stroke('#9fbcc6', 1.6)) : '');
+  }
+
+  /* 滴水的木片：吸热后木片与烧杯间的水结冰，画霜纹与冰层。 */
+  function wood(state) {
+    var frozen = state.frozen === true;
+    var body = path('M40 168 H200 V196 Q200 204 190 204 H50 Q40 204 40 196Z', '#d8c3a3', stroke(INK, 1.6)) +
+      path('M40 168 H200', null, stroke('#a98f6c', 1.4)) +
+      path('M56 178 H184 M64 188 H176', null, stroke('#c4ad8c', 1.2));
+    if (!frozen) {
+      body += circle(96, 164, 4.4, '#cfe6ef', stroke('#8fb9c9', 1.1)) +
+        circle(124, 161, 3.4, '#cfe6ef', stroke('#8fb9c9', 1.1)) +
+        circle(150, 165, 2.8, '#cfe6ef', stroke('#8fb9c9', 1.1));
+      return body;
+    }
+    return body + '<g data-ca-frozen="true">' +
+      path('M40 168 H200 V152 H40Z', '#e6f4f8', stroke('#8fb9c9', 1.3)) +
+      path('M52 160 h26 l-8 -8 M104 158 l14 -8 -6 10 M150 160 l18 -9' , null, stroke('#bfe0ea', 1.6)) +
+      path('M72 150 l6 -6 M120 149 l7 -5 M168 150 l6 -6', null, stroke('#9dc9d8', 1.4)) +
+      '</g>';
+  }
+
   /* 倒 U 玻璃管：lx/rx 为两腿中心，top 为横管顶，bottom 为开口端。 */
   function uTube(lx, rx, top, bottom, showAgar) {
     var w = 7, bend = 16, inner = 8;
@@ -505,10 +585,12 @@
 
   var painters = {
     meter: meter, beaker: beaker, tube: tube, wire: wire, water: water,
-    burner: burner, dish: dish, watchglass: watchglass, saltbridge: saltbridge, cell: cell
+    burner: burner, dish: dish, watchglass: watchglass, saltbridge: saltbridge, cell: cell,
+    thermometer: thermometer, rod: rod, wood: wood
   };
   Object.keys(ELECTRODES).forEach(function (id) { painters[id] = function () { return metal(id); }; });
   Object.keys(REAGENTS).forEach(function (id) { painters[id] = function () { return bottle(id); }; });
+  painters.magnesium = magnesiumStrip;
   ['cold', 'hot', 'bath'].forEach(function (id) {
     painters[id] = function () { var art = reservoir(id, false); return art.back + art.front; };
   });
