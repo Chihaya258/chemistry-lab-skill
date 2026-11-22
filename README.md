@@ -45,7 +45,9 @@ node scripts/serve.mjs --port=5000 --open    # 换端口并自动打开浏览器
 
 服务只读提供 `assets/site/**`，其他技能文件与上级目录一律 404，端口被占用时自动顺延，按 `Ctrl+C` 结束。`port` 也可用环境变量 `PORT` 指定。要求 Node 18+，不联网、不需要密钥。
 
-需要单文件（例如用户无法运行服务）时，运行 `node scripts/build-standalone.mjs` 生成 [独立 HTML](dev/standalone/化学实验操作台.html)；该目录随 `dev/` 一并被忽略。单文件把样式与脚本全部内联，可以直接双击离线使用，这是无法启动服务时的兜底方案，不是首选入口。
+需要单文件（例如用户无法运行服务）时，运行 `node scripts/build-standalone.mjs` 生成 [独立 HTML](dev/standalone/化学实验操作台.html)；该目录随 `dev/` 一并被忽略。单文件把样式与脚本全部内联，可以直接双击离线使用，这是无法启动服务时的兜底方案，不是首选入口。也可以指定输出位置：`node scripts/build-standalone.mjs "C:/Users/<你>/桌面/化学实验操作台.html"`。
+
+**每次起完服务或生成单文件，都要把地址或路径交给用户，并请他用自己的系统默认浏览器打开。** 只说"已启动""已生成"不算交付。
 
 **出现显示错误时怎么办**：请在自己的系统默认浏览器里打开同一地址，按 `F12` 打开控制台（Console），把第一条红色报错连同文件名和行号贴回来。不要在 AI 宿主或智能体内部的浏览框、侧栏预览、内置 WebView 里排查——那里的渲染和脚本权限与真实浏览器不同，控制台常常打不开或看不到完整报错，容易把环境限制误判成网页故障。同时请说明浏览器名称与版本，以及入口是 `http://127.0.0.1:<端口>/...` 还是双击的本地文件。
 
@@ -79,7 +81,7 @@ node scripts/evaluate-build.mjs "用户方案文件的路径"
 
 ## 交付与验证边界
 
-ZIP 包只保留 skill 运行时文件：[SKILL.md](SKILL.md)、[assets](assets/)、[scripts](scripts/)（`lookup-task.mjs`、`evaluate-build.mjs`、`serve.mjs`、`build-standalone.mjs`）和 [docs/教材依据.md](docs/教材依据.md)；技能安装包名为 `chemistry-lab-skill.skill`。`.skill` 使用通用技能 ZIP 封装，不含开发测试样例。TeleAgent 提交格式、附件打开与平台脚本权限尚未验证，不声称已上架，不包含 API key。
+ZIP 包只保留 skill 运行时文件：[SKILL.md](SKILL.md)、[assets](assets/)、[scripts](scripts/)（`lookup-task.mjs`、`evaluate-build.mjs`、`serve.mjs`、`build-standalone.mjs`）和 [docs/教材依据.md](docs/教材依据.md)、[docs/构建指南.md](docs/构建指南.md)；技能安装包名为 `chemistry-lab-skill.skill`。`.skill` 使用通用技能 ZIP 封装，不含开发测试样例。TeleAgent 提交格式、附件打开与平台脚本权限尚未验证，不声称已上架，不包含 API key。
 
 测试脚本、验收记录、设计文档、evals 与术语表属于开发资料，放在本地 `dev/` 目录并已由 `.gitignore` 排除，不随 skill 分发。
 
@@ -88,6 +90,13 @@ ZIP 包只保留 skill 运行时文件：[SKILL.md](SKILL.md)、[assets](assets/
 ## 维护资料
 
 - [教材依据](docs/教材依据.md)：原页核实、补充来源及引用边界，随 skill 分发。
+- [构建指南](docs/构建指南.md)：题库未收录时现场构建新实验的流程与数据契约，随 skill 分发。
 - `dev/` 下的开发文档、验收记录、设计文档与术语表：仅本地保留，不进仓库。
 
 新增实验需同步目录、图形、规则、现象、导入导出、CLI 和测试，不是加关键词即可支持。项目不提供实际实验的用量、浓度、温度或现场操作规程。
+
+## 题库未收录时
+
+题库只覆盖上面十八项。用户要的实验不在其中时，智能体先说明范围，再询问是否**按 [构建指南](docs/构建指南.md) 现场构建**：补装置候选、评价维度与现象演示，构建完成后用同一套规则验证（`check-rules`、`check-multi-experiments`、模型与真实浏览器回归）。
+
+构建指南随技能分发，写明三类形态的选择（装置搭建 / 并排对照 / 分步直接操作）、要改哪些文件、`standard` 必须能拿满分的约束、五维权重合计 100、`fatal` 封顶 84 分、新画法的 240×240 与接口中心 `(12,70)`／`(228,70)`、比较实验里 `REAGENTS` 会被自动画成试剂瓶这类坑，以及新增任务后要同步的硬编码计数。用户不同意或缺少可靠来源时不构建，也不把别的实验套用上去。

@@ -20,7 +20,7 @@ node scripts/lookup-task.mjs "海带提碘"
 脚本读取 [tasks.js](assets/site/data/tasks.js) 的 `globalThis.GAS_TASKS.tasks`，按目录关键词匹配；无 Node 时读取同一目录并披露人工匹配，不凭印象扩展。英文缩写按词边界匹配，NaCl2 不代表 Cl2。
 
 - `matched`：使用条目的 `serve` 启动本地服务，再用 `entry`（形如 `/assets/site/index.html?task=<taskId>`）访问。**不要直接双击或 `file://` 打开 `assets/site/index.html`**：受控浏览器会拦截同目录的 `styles.css` 与十余个 `.js` 子资源，页面会失去样式、选择框为空、候选装置加载不出来——这是入口方式错误，不是技能损坏。十八个 ID 为 `o2-lab-prep`、`galvanic-cell`、`reaction-rate`、`glucose-tests`、`thermal-change`、`equilibrium-shift`、`precipitate-shift`、`salt-bridge-cell`、`phenol-properties`、`crystal-preparation`、`ethene-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`salt-purification`、`seaweed-iodine`；其中 `o2-lab-prep`、`cl2-lab-prep`、`nh3-lab-prep`、`ethyl-acetate-prep`、`so2-lab-prep`、`co2-lab-prep`、`ethene-lab-prep` 七项为装置链气体制备任务，中间九项为比较任务，最后两项为直接操作分步任务。
-- `not-found`：说明“本版暂未收录「X」；可以改选已收录实验，或另行扩充题库。”不套用其他实验的装置、试剂和现象，也不推断教材没有该内容。
+- `not-found`：说明本版暂未收录，然后按 [构建指南](docs/构建指南.md) 询问用户是否当场构建：**“本版题库暂未收录「X」。可以按《构建指南》现场构建一个教学示意版本——新增装置候选、评价维度与现象演示，构建完成后用同一套规则验证。是否构建？”** 用户同意才动手，动手前先给出构建清单（实验名、教材出处、形态、拟用任务 ID）。不同意或缺乏可靠来源时，只说明已收录范围，不把其他实验的装置、试剂和现象套上去，也不推断教材没有该内容。
 - 无具体名称时说明范围并请用户选择；多个实验分别查询、分别报告。
 
 ## 启动操作台
@@ -35,7 +35,11 @@ node scripts/serve.mjs --port=5000 --open    # 换端口并自动打开浏览器
 
 脚本只读提供 `assets/site/**`，其他技能文件与上级目录返回 404；端口占用自动顺延；按 `Ctrl+C` 结束；进程在后台运行时保留日志便于排查。要求 Node 18+，不联网、不需要密钥。
 
-随后给出入口 `/assets/site/index.html?task=<taskId>`（未指定任务时用无参数入口），完整目录可原样托管到任意静态服务。只有用户无法运行服务时，才运行 `node scripts/build-standalone.mjs` 生成单文件 `dev/standalone/化学实验操作台.html` 作为兜底：该文件把样式与脚本全部内联，可双击离线打开。开发目录 `dev/` 随技能忽略，不随技能分发；不要虚构在线地址或每次生成新网页。
+**启动后必须把地址回报给用户，并明确请他用系统默认浏览器打开**：`http://127.0.0.1:<端口>/assets/site/index.html?task=<taskId>`（未指定任务时用无参数入口）。只说“服务已启动”不算交付——用户不知道点哪里。不要用宿主内置预览代替这一步，也不要在内置浏览框里取证后就算完成。
+
+如果本地服务起不来（没有 Node、端口全被占用、沙箱禁止监听、宿主不允许常驻进程等），**改用单文件兜底**：运行 `node scripts/build-standalone.mjs`，生成 `dev/standalone/化学实验操作台.html`（可指定输出路径，例如 `node scripts/build-standalone.mjs "C:/Users/<你>/桌面/化学实验操作台.html"`），把样式与脚本全部内联。随后同样要回报**文件的完整路径**，并明确请用户用系统默认浏览器打开这个文件。生成后仍建议试一次服务入口；两者都给时，服务入口优先。
+
+单文件是兜底方案，不是首选入口。开发目录 `dev/` 随技能忽略；若技能以 ZIP 安装且不含 `dev/`，把单文件输出到用户指定的可写位置。不要虚构在线地址，也不要每次生成新网页。
 
 ### 出现显示错误时
 
@@ -104,4 +108,4 @@ node scripts/evaluate-build.mjs "用户方案文件的路径"
 - 来源含正文制法、性质实验、设计题与分离提纯，不能都称独立制备实验。p29、p106整页核实和 RSC 末端证据见 [教材依据](docs/教材依据.md)。具体印次未冻结，目录仍为 `verified:false`。
 - SVG、颜色、气泡、结晶和吸收动画均为教学示意，不预测真实浓度、速率、纯度、产率或安全性，不提供实际用量、浓度、温度或现场操作规程。
 - 网页经本地静态服务访问，离线、不上传、不包含 API 密钥。宿主需能读取文件并运行 Node 18+（目录查询、规则复核、启动 `scripts/serve.mjs`）。新增任务须同步数据、图形、规则、页面、导出导入、CLI 与测试。
-- 按需阅读 [教材依据](docs/教材依据.md) 的原页核实、补充来源与引用边界。开发文档、验收记录、直接操作设计、选必候选与接入设计属于开发资料，只保留在本地 `dev/` 目录且不分发。历史五实验回归 `530/530`、旧氯气 `352/352`、Edge `41/41`（控制台错误0）不覆盖新增分步与比较任务，不据此声称新增 QA 已通过。
+- 按需阅读 [教材依据](docs/教材依据.md) 的原页核实、补充来源与引用边界；题库未收录时阅读 [构建指南](docs/构建指南.md)。这两份随 skill 分发。开发文档、验收记录、直接操作设计、选必候选与接入设计属于开发资料，只保留在本地 `dev/` 目录且不分发。历史五实验回归 `530/530`、旧氯气 `352/352`、Edge `41/41`（控制台错误0）不覆盖新增分步与比较任务，不据此声称新增 QA 已通过。

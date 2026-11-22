@@ -1,8 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = 'assets/site';
-const out = process.argv[2] || 'dev/standalone/化学实验操作台.html';
+const skillRoot = fileURLToPath(new URL('..', import.meta.url));
+const root = join(skillRoot, 'assets', 'site');
+const out = process.argv[2] || join(skillRoot, 'dev', 'standalone', '化学实验操作台.html');
 const index = readFileSync(join(root, 'index.html'), 'utf8');
 const files = [
   'data/tasks.js',
